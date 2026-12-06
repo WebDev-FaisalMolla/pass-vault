@@ -10,10 +10,12 @@ import {
   ShieldCheckIcon,
   TagIcon,
   QuestionIcon,
+  SignInIcon,
 } from "@phosphor-icons/react";
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import PrimaryBtn from "../PrimaryBtn";
 
 const navs = [
   { name: "Home", icon: HouseIcon },
@@ -32,17 +34,12 @@ export default function Navbar() {
     setIsOpen(false);
   };
 
-  const arrowVariants = {
-    initial: { x: 0 },
-    hover: { x: 5 },
-  };
-
   return (
     <motion.nav
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="relative z-50 flex w-[92%] max-w-7xl mx-auto mt-5 md:mt-8 py-3.5 px-5 md:px-8 items-center justify-between rounded-full border border-[#5000B8]/20 bg-black space"
+      className="relative z-50 flex w-[92%] max-w-7xl mx-auto mt-5 md:mt-8 py-3.5 px-5 md:px-8 items-center justify-between rounded-full border border-[#5000B8]/20 bg-transparent bg-opacity-20 backdrop-blur-md space shadow-[0_0_40px_rgba(0,0,0,1)]"
     >
       {/* Logo */}
       <motion.div
@@ -104,23 +101,12 @@ export default function Navbar() {
       </motion.ul>
 
       {/* Desktop CTA */}
-      <motion.button
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ delay: 0.3 }}
-        whileTap={{ scale: 0.96 }}
-        className="hidden lg:flex gap-2 items-center bg-linear-to-br from-[#9D00FF] to-[#5000B8] text-white text-sm py-2.5 px-5 rounded-full cursor-pointer"
-      >
-        Get Started
-        <motion.span
-          initial="initial"
-          whileHover="hover"
-          variants={arrowVariants}
-          transition={{ type: "spring", stiffness: 400, damping: 15 }}
-        >
-          <ArrowRightIcon size={18} />
-        </motion.span>
-      </motion.button>
+      <PrimaryBtn
+        text="Login"
+        onClick={() => {}}
+        icon={SignInIcon}
+        additionalClasses="hidden lg:flex"
+      />
 
       {/* Mobile Controls */}
       <div className="flex lg:hidden items-center justify-between w-full sm:px-3">
