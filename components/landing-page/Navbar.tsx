@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowRightIcon,
   FolderLockIcon,
   ListIcon,
   XIcon,
@@ -13,45 +12,144 @@ import {
   SignInIcon,
 } from "@phosphor-icons/react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import PrimaryBtn from "../PrimaryBtn";
 
 const navs = [
-  { name: "Home", icon: HouseIcon },
-  { name: "Features", icon: StarIcon },
-  { name: "Security", icon: ShieldCheckIcon },
-  { name: "Pricing", icon: TagIcon },
-  { name: "FAQ", icon: QuestionIcon },
+  { name: "Home", href: "#home", icon: HouseIcon },
+  { name: "Features", href: "#features", icon: StarIcon },
+  { name: "Security", href: "#security", icon: ShieldCheckIcon },
+  { name: "Pricing", href: "#pricing", icon: TagIcon },
+  { name: "FAQ", href: "#faq", icon: QuestionIcon },
 ];
 
 export default function Navbar() {
   const [isSelected, setIsSelected] = useState("Home");
   const [isOpen, setIsOpen] = useState(false);
 
-  const handleNavClick = (nav: string) => {
-    setIsSelected(nav);
+  // Smooth scroll navigation
+  const handleNavClick = (nav: (typeof navs)[number]) => {
+    const section = document.querySelector(nav.href);
+
+    setIsSelected(nav.name);
     setIsOpen(false);
+
+    if (!section) return;
+
+    window.history.replaceState(null, "", nav.href);
+
+    section.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
+
+  // Automatically detect active section
+  useEffect(() => {
+    const sections = navs
+      .map((nav) => ({
+        name: nav.name,
+        element: document.querySelector(nav.href),
+      }))
+      .filter(
+        (item): item is { name: string; element: Element } =>
+          item.element !== null,
+      );
+
+    if (!sections.length) return;
+
+    let ticking = false;
+
+    const updateActiveSection = () => {
+      ticking = false;
+
+      // At the bottom of the page, activate the last section.
+      const atBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 5;
+
+      if (atBottom) {
+        const lastSection = sections[sections.length - 1];
+        setIsSelected(lastSection.name);
+        return;
+      }
+
+      // Find the last section that has crossed the navbar threshold.
+      const threshold = 125;
+
+      let activeSection = sections[0];
+
+      for (const section of sections) {
+        const top = section.element.getBoundingClientRect().top;
+
+        if (top <= threshold) {
+          activeSection = section;
+        } else {
+          break;
+        }
+      }
+
+      setIsSelected(activeSection.name);
+    };
+
+    const requestUpdate = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateActiveSection);
+        ticking = true;
+      }
+    };
+
+    // IntersectionObserver for section changes
+    const observer = new IntersectionObserver(
+      () => {
+        requestUpdate();
+      },
+      {
+        root: null,
+        rootMargin: "-100px 0px -55% 0px",
+        threshold: 0,
+      },
+    );
+
+    sections.forEach(({ element }) => observer.observe(element));
+
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    // Set correct active section on initial load
+    requestUpdate();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, []);
 
   return (
     <motion.nav
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="relative z-50 flex w-[92%] max-w-7xl mx-auto mt-5 md:mt-8 py-3.5 px-5 md:px-8 items-center justify-between rounded-full border border-[#5000B8]/20 bg-transparent bg-opacity-20 backdrop-blur-md space shadow-[0_0_40px_rgba(0,0,0,1)]"
+      className="fixed top-4 left-1/2 z-50 flex w-[92%] max-w-7xl -translate-x-1/2 items-center justify-between rounded-full border border-[#5000B8]/25 bg-[#08060D]/80 px-5 py-3.5 shadow-[0_0_40px_rgba(0,0,0,0.5)] backdrop-blur-xl md:top-6 md:px-8"
     >
       {/* Logo */}
-      <motion.div
+      <motion.a
+        href="#home"
+        onClick={(e) => {
+          e.preventDefault();
+          handleNavClick(navs[0]);
+        }}
         whileHover={{ scale: 1.05 }}
-        className="sm:flex items-center shrink-0 hidden gap-2.5 poppins"
+        className="hidden shrink-0 items-center gap-2.5 sm:flex poppins"
       >
         <FolderLockIcon size={30} weight="duotone" className="text-[#9D00FF]" />
 
-        <span className="text-lg font-semibold text-white tracking-tight">
+        <span className="text-lg font-bold tracking-tight text-white">
           Pass<span className="text-[#9D00FF]">Vault</span>
         </span>
-      </motion.div>
+      </motion.a>
 
       {/* Desktop Navigation */}
       <motion.ul
@@ -66,7 +164,7 @@ export default function Navbar() {
             },
           },
         }}
-        className="hidden lg:flex items-center gap-6 xl:gap-8"
+        className="hidden items-center gap-6 lg:flex xl:gap-8"
       >
         {navs.map((nav) => (
           <motion.li
@@ -75,27 +173,33 @@ export default function Navbar() {
               hidden: { opacity: 0, y: 10 },
               visible: { opacity: 1, y: 0 },
             }}
-            onClick={() => handleNavClick(nav.name)}
             whileTap={{ scale: 0.96 }}
-            className={`relative cursor-pointer px-3 py-3 text-sm xl:text-base transition-colors ${
-              isSelected === nav.name
-                ? "text-[#9D00FF] font-semibold"
-                : "text-gray-500 hover:text-white"
-            }`}
+            className="relative"
           >
-            {nav.name}
+            <button
+              type="button"
+              onClick={() => handleNavClick(nav)}
+              aria-current={isSelected === nav.name ? "location" : undefined}
+              className={`relative cursor-pointer px-3 py-3 text-sm transition-colors xl:text-base space ${
+                isSelected === nav.name
+                  ? "font-semibold text-[#9D00FF]"
+                  : "text-gray-500 hover:text-white"
+              }`}
+            >
+              {nav.name}
 
-            {isSelected === nav.name && (
-              <motion.span
-                layoutId="active-nav"
-                className="absolute -bottom-3.5 left-0 w-full h-0.75 bg-linear-to-r from-[#9D00FF] to-[#5000B8]"
-                transition={{
-                  type: "spring",
-                  stiffness: 400,
-                  damping: 30,
-                }}
-              />
-            )}
+              {isSelected === nav.name && (
+                <motion.span
+                  layoutId="active-nav"
+                  className="absolute -bottom-3.5 left-0 h-0.75 w-full bg-linear-to-r from-[#9D00FF] to-[#5000B8]"
+                  transition={{
+                    type: "spring",
+                    stiffness: 400,
+                    damping: 30,
+                  }}
+                />
+              )}
+            </button>
           </motion.li>
         ))}
       </motion.ul>
@@ -109,26 +213,34 @@ export default function Navbar() {
       />
 
       {/* Mobile Controls */}
-      <div className="flex lg:hidden items-center justify-between w-full sm:px-3">
-        {/* Mobile Logo + Brand */}
-        <div className="flex items-center gap-2.5 poppins">
+      <div className="flex w-full items-center justify-between sm:px-3 lg:hidden">
+        {/* Mobile Logo */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick(navs[0]);
+          }}
+          className="flex items-center gap-2.5 poppins"
+        >
           <FolderLockIcon
             size={30}
             weight="duotone"
             className="text-[#9D00FF]"
           />
 
-          <span className="text-lg font-semibold text-white tracking-tight">
+          <span className="text-lg font-bold tracking-tight text-white">
             Pass<span className="text-[#9D00FF]">Vault</span>
           </span>
-        </div>
+        </a>
 
-        {/* Hamburger Button */}
+        {/* Hamburger */}
         <button
+          type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-label={isOpen ? "Close menu" : "Open menu"}
           aria-expanded={isOpen}
-          className="flex items-center justify-center w-10 h-10 rounded-full border border-[#9d00ff]/30 bg-white/3 text-white hover:border-[#5000B8]/50 transition-colors"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-[#9d00ff]/30 bg-white/3 text-white transition-colors hover:border-[#5000B8]/50"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
@@ -156,7 +268,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.98 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="absolute top-[calc(100%+12px)] left-0 w-full p-5 sm:p-6 rounded-[28px] border border-[#5000B8]/25 bg-[#08060D] shadow-[0_15px_50px_rgba(0,0,0,0.5)] lg:hidden flex flex-col gap-2"
+            className="absolute left-0 top-[calc(100%+12px)] flex w-full flex-col gap-2 rounded-[28px] border border-[#5000B8]/25 bg-[#08060D] p-5 shadow-[0_15px_50px_rgba(0,0,0,0.5)] sm:p-6 lg:hidden"
           >
             {/* Menu Header */}
             <span className="text-[10px] uppercase tracking-[2px] text-gray-600">
@@ -170,30 +282,44 @@ export default function Navbar() {
                 const active = isSelected === nav.name;
 
                 return (
-                  <motion.li
-                    key={nav.name}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => handleNavClick(nav.name)}
-                    className={`flex items-center gap-4 px-4 py-3.5 rounded-2xl cursor-pointer transition-colors ${
-                      active
-                        ? "bg-[#5000B8]/15 text-[#B65CFF]"
-                        : "text-gray-400 hover:bg-white/4 hover:text-white"
-                    }`}
-                  >
-                    <Icon size={23} weight={active ? "fill" : "regular"} />
+                  <motion.li key={nav.name} whileTap={{ scale: 0.98 }}>
+                    <button
+                      type="button"
+                      onClick={() => handleNavClick(nav)}
+                      aria-current={active ? "location" : undefined}
+                      className={`flex w-full cursor-pointer items-center gap-4 rounded-2xl px-4 py-3.5 text-left transition-colors ${
+                        active
+                          ? "bg-[#5000B8]/15 text-[#B65CFF]"
+                          : "text-gray-400 hover:bg-white/4 hover:text-white"
+                      }`}
+                    >
+                      <Icon size={23} weight={active ? "fill" : "regular"} />
 
-                    <span className="text-[15px] font-medium">{nav.name}</span>
+                      <span className="text-[15px] font-medium space">
+                        {nav.name}
+                      </span>
 
-                    {active && (
-                      <motion.span
-                        layoutId="mobile-active"
-                        className="ml-auto w-1.5 h-1.5 rounded-full bg-[#9D00FF]"
-                      />
-                    )}
+                      {active && (
+                        <motion.span
+                          layoutId="mobile-active"
+                          className="ml-auto h-1.5 w-1.5 rounded-full bg-[#9D00FF]"
+                        />
+                      )}
+                    </button>
                   </motion.li>
                 );
               })}
             </ul>
+
+            {/* Mobile Login */}
+            <div className="mt-2 border-t border-white/5 pt-4">
+              <PrimaryBtn
+                text="Login"
+                onClick={() => setIsOpen(false)}
+                icon={SignInIcon}
+                additionalClasses="w-full justify-center"
+              />
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
