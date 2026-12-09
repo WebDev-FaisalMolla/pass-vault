@@ -1,12 +1,14 @@
 import { motion, useReducedMotion } from "motion/react";
-import { SparkleIcon, type Icon } from "@phosphor-icons/react";
+import { DotOutlineIcon, type Icon } from "@phosphor-icons/react";
 
 export default function Badge({
   text,
-  icon: IconComponent = SparkleIcon,
+  icon: IconComponent = DotOutlineIcon,
+  weight = "fill",
 }: {
   text: string;
   icon?: Icon;
+  weight?: "fill" | "light" | "regular" | "bold" | "thin" | "duotone";
 }) {
   const shouldReduceMotion = useReducedMotion();
 
@@ -31,7 +33,7 @@ export default function Badge({
       variants={fadeUp}
       className="mb-6 inline-flex w-max items-center gap-2 rounded-full border border-purple-500/20 bg-purple-500/9 px-4 py-2"
     >
-      <IconComponent weight="fill" size={15} className="text-purple-400" />
+      <IconComponent weight={weight} size={15} className="text-purple-400" />
 
       <span className="text-xs font-light tracking-wide text-purple-200 space">
         {text}

@@ -29,8 +29,8 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "AttendTrack",
-  description: "An attendance system for students and teachers.",
+  title: "PassVault",
+  description: "A secure password manager for all your accounts.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
