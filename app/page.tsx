@@ -2,51 +2,13 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import Navbar from "@/components/landing-page/Navbar";
-import {
-  DevicesIcon,
-  InfoIcon,
-  LightningIcon,
-  LockKeyIcon,
-  MoonIcon,
-  ShieldCheckIcon,
-  SparkleIcon,
-} from "@phosphor-icons/react";
-import Badge from "@/components/landing-page/Badge";
 import Hero from "@/components/landing-page/Hero";
 import Features from "@/components/landing-page/Features";
 import Security from "@/components/landing-page/Security";
-
-const ease = [0.22, 1, 0.36, 1] as const;
+import Pricing from "@/components/landing-page/Pricing";
 
 export default function Home() {
   const shouldReduceMotion = useReducedMotion();
-
-  const fadeUp = {
-    hidden: {
-      opacity: 0,
-      y: shouldReduceMotion ? 0 : 35,
-      filter: shouldReduceMotion ? "blur(0px)" : "blur(8px)",
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      filter: "blur(0px)",
-      transition: {
-        duration: shouldReduceMotion ? 0 : 0.8,
-        ease,
-      },
-    },
-  };
-
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: shouldReduceMotion ? 0 : 0.15,
-        delayChildren: shouldReduceMotion ? 0 : 0.2,
-      },
-    },
-  };
 
   return (
     <main className="relative min-h-screen w-full bg-[#050409] text-white">
@@ -109,20 +71,23 @@ export default function Home() {
           }}
           transition={{
             duration: 0.8,
-            ease,
+            ease: [0.22, 1, 0.36, 1] as const,
           }}
         >
           <Navbar />
         </motion.div>
 
         {/* Hero section */}
-        <Hero containerVariants={containerVariants} fadeUp={fadeUp} />
+        <Hero />
 
         {/* Features section */}
-        <Features containerVariants={containerVariants} fadeUp={fadeUp} />
+        <Features />
 
         {/* Security section */}
         <Security />
+
+        {/* Pricing section */}
+        <Pricing />
       </div>
     </main>
   );

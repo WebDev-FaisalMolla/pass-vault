@@ -9,17 +9,34 @@ import {
   SparkleIcon,
 } from "@phosphor-icons/react";
 
-type HeroProps = {
-  containerVariants: {
-    hidden: {};
-  };
-  fadeUp: {
-    hidden: {};
-    visible: {};
-  };
-};
-export default function Features({ containerVariants, fadeUp }: HeroProps) {
+export default function Features() {
   const shouldReduceMotion = useReducedMotion();
+  const fadeUp = {
+    hidden: {
+      opacity: 0,
+      y: shouldReduceMotion ? 0 : 35,
+      filter: shouldReduceMotion ? "blur(0px)" : "blur(8px)",
+    },
+    visible: {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      transition: {
+        duration: shouldReduceMotion ? 0 : 0.8,
+        ease: [0.22, 1, 0.36, 1] as const,
+      },
+    },
+  };
+
+  const containerVariants = {
+    hidden: {},
+    visible: {
+      transition: {
+        staggerChildren: shouldReduceMotion ? 0 : 0.15,
+        delayChildren: shouldReduceMotion ? 0 : 0.2,
+      },
+    },
+  };
 
   return (
     <section
