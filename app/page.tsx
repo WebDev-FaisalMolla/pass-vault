@@ -6,6 +6,7 @@ import Hero from "@/components/landing-page/Hero";
 import Features from "@/components/landing-page/Features";
 import Security from "@/components/landing-page/Security";
 import Pricing from "@/components/landing-page/Pricing";
+import FAQ from "@/components/landing-page/FAQ";
 
 export default function Home() {
   const shouldReduceMotion = useReducedMotion();
@@ -88,6 +89,9 @@ export default function Home() {
 
         {/* Pricing section */}
         <Pricing />
+
+        {/* FAQ section */}
+        <FAQ />
       </div>
     </main>
   );
